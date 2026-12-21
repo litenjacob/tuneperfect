@@ -1,6 +1,7 @@
 import { type LinkProps, useNavigate } from "@tanstack/solid-router";
 import { createSignal } from "solid-js";
 
+import { resetRoundTimelines } from "~/lib/analytics/recorder";
 import type { User } from "~/lib/types";
 import { getMedleySong } from "~/lib/ultrastar/medley";
 import { type Song, isLocalSong } from "~/lib/ultrastar/song";
@@ -119,6 +120,7 @@ export function useRoundActions() {
     });
     roundStore.setSettings({ ...settings, songs });
     roundStore.setResults([]);
+    resetRoundTimelines();
     navigate({ to: "/game" });
   };
 

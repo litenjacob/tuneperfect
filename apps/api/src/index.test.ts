@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { analyticsRouter } from "./analytics/router";
 import { authRouter } from "./auth/router";
 import { clubRouter } from "./club/router";
 import { highscoreRouter } from "./highscore/router";
@@ -17,6 +18,7 @@ const expectedRouters = {
   club: clubRouter,
   lobby: lobbyRouter,
   highscore: highscoreRouter,
+  analytics: analyticsRouter,
   update: updateRouter,
   signaling: signalingRouter,
   webrtc: webrtcRouter,

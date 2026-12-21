@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as CreateLobbyRouteImport } from './routes/create-lobby'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoadingRouteImport } from './routes/loading'
@@ -47,6 +48,11 @@ import { Route as SettingsVolumeIndexRouteImport } from './routes/settings/volum
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateLobbyRoute = CreateLobbyRouteImport.update({
@@ -219,6 +225,7 @@ const SettingsVolumeIndexRoute = SettingsVolumeIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
   '/create-lobby': typeof CreateLobbyRoute
   '/home': typeof HomeRoute
   '/loading': typeof LoadingRoute
@@ -255,6 +262,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
   '/create-lobby': typeof CreateLobbyRoute
   '/home': typeof HomeRoute
   '/loading': typeof LoadingRoute
@@ -292,6 +300,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
   '/create-lobby': typeof CreateLobbyRoute
   '/home': typeof HomeRoute
   '/loading': typeof LoadingRoute
@@ -330,6 +339,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analytics'
     | '/create-lobby'
     | '/home'
     | '/loading'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analytics'
     | '/create-lobby'
     | '/home'
     | '/loading'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/analytics'
     | '/create-lobby'
     | '/home'
     | '/loading'
@@ -439,6 +451,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalyticsRoute: typeof AnalyticsRoute
   CreateLobbyRoute: typeof CreateLobbyRoute
   HomeRoute: typeof HomeRoute
   LoadingRoute: typeof LoadingRoute
@@ -481,6 +494,13 @@ declare module '@tanstack/solid-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create-lobby': {
@@ -719,6 +739,7 @@ declare module '@tanstack/solid-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalyticsRoute: AnalyticsRoute,
   CreateLobbyRoute: CreateLobbyRoute,
   HomeRoute: HomeRoute,
   LoadingRoute: LoadingRoute,

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
 import RouteScreen from "~/screens/index";
+import { initializeAnalytics } from "~/stores/analytics";
 import { initializeLobbySettings } from "~/stores/lobby";
 import { initializeLocalSettings } from "~/stores/local";
 import { initializeSettings } from "~/stores/settings";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       initializeSettings(),
       initializeLocalSettings(),
+      initializeAnalytics(),
       initializeLobbySettings(),
       initializeUsdbStore(),
     ]);

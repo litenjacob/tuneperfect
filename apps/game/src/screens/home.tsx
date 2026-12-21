@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/solid-query";
 import { useNavigate } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
+import IconChart from "~icons/ph/chart-line-up-fill";
 import IconConfetti from "~icons/ph/confetti-fill";
 import IconGear from "~icons/ph/gear-six-fill";
 import IconMicrophone from "~icons/ph/microphone-stage-fill";
@@ -56,6 +57,15 @@ export default function HomeScreen() {
       description: t("home.lobbyDescription"),
       action: () => {
         navigate({ to: "/lobby" });
+      },
+    },
+    {
+      label: t("analytics.title"),
+      gradient: "gradient-lobby",
+      icon: IconChart,
+      description: t("home.analyticsDescription"),
+      action: () => {
+        navigate({ to: "/analytics" });
       },
     },
     {

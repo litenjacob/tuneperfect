@@ -1,11 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/solid-query";
 import { createEffect, createMemo, createSignal } from "solid-js";
 
+import { timelineForResult } from "~/lib/analytics/recorder";
 import { client } from "~/lib/orpc";
 import { highscoreQueryOptions } from "~/lib/queries";
 import type { User } from "~/lib/types";
 import { getMaxScore, getRelativeScore, getTier, MAX_POSSIBLE_SCORE, type TierId } from "~/lib/utils/score";
 import { isGuestUser, isLocalUser } from "~/lib/utils/user";
+import { analyticsStore } from "~/stores/analytics";
 import { lobbyStore } from "~/stores/lobby";
 import { localStore } from "~/stores/local";
 import { createEmptyStats, type PlayerStats, roundStore, type Score } from "~/stores/round";
@@ -176,11 +178,68 @@ export function useRoundResults() {
     return best !== undefined && result.total > best;
   };
 
+  const savePerformances = () => {
+    const playedAt = Date.now();
+    const uploads: Promise<unknown>[] = [];
+
+    results().forEach((result, resultIndex) => {
+      result.song.players.forEach((selection, playerIndex) => {
+        if (!selection || isGuestUser(selection.player)) return;
+
+        const voice = result.song.song.voices[selection.voice];
+        if (!voice) return;
+
+        const relative = getRelativeScore(
+          result.scores[playerIndex] ?? { normal: 0, golden: 0, bonus: 0 },
+          getMaxScore(voice),
+        );
+        const score = Math.floor(relative.normal + relative.golden + relative.bonus);
+        const timeline = timelineForResult(resultIndex, playerIndex);
+        const playerName = selection.player.username?.trim() || "Unknown";
+
+        analyticsStore.addPerformance({
+          playerId: String(selection.player.id),
+          playerName,
+          songHash: result.song.song.hash,
+          songTitle: result.song.song.title,
+          songArtist: result.song.song.artist,
+          score,
+          difficulty: difficulty(),
+          playedAt,
+          timeline,
+        });
+
+        if (isLocalUser(selection.player) || !lobbyStore.lobby()) return;
+
+        uploads.push(
+          client.analytics.recordPerformance.call({
+            userId: selection.player.id.toString(),
+            songHash: result.song.song.hash,
+            songTitle: result.song.song.title,
+            songArtist: result.song.song.artist || "Unknown",
+            score,
+            difficulty: difficulty(),
+            playedAt: new Date(playedAt).toISOString(),
+            timeline,
+          }),
+        );
+      });
+    });
+
+    void Promise.allSettled(uploads).then((outcomes) => {
+      for (const outcome of outcomes) {
+        if (outcome.status === "rejected") console.error("Failed to save a performance:", outcome.reason);
+      }
+    });
+  };
+
   /** Call once when the screen opens: marks songs as played and saves the scores. */
   const commit = () => {
     for (const result of results()) {
       localStore.markSongPlayed(result.song.song.hash);
     }
+
+    savePerformances();
 
     const hash = songHash();
     if (tracksHighscore() && hash) {

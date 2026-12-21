@@ -24,6 +24,10 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.users.id,
       to: r.highscores.userId,
     }),
+    performances: r.many.performances({
+      from: r.users.id,
+      to: r.performances.userId,
+    }),
     clubMemberships: r.many.clubMembers({
       from: r.users.id,
       to: r.clubMembers.userId,
@@ -68,6 +72,12 @@ export const relations = defineRelations(schema, (r) => ({
   highscores: {
     user: r.one.users({
       from: r.highscores.userId,
+      to: r.users.id,
+    }),
+  },
+  performances: {
+    user: r.one.users({
+      from: r.performances.userId,
       to: r.users.id,
     }),
   },
