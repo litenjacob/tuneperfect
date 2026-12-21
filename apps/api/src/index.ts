@@ -5,6 +5,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 import { CORSPlugin, ResponseHeadersPlugin, StrictGetMethodPlugin } from "@orpc/server/plugins";
 import { experimental_ValibotToJsonSchemaConverter } from "@orpc/valibot";
 
+import { analyticsRouter } from "./analytics/router";
 import { authRouter } from "./auth/router";
 import { clubRouter } from "./club/router";
 import { env } from "./config/env";
@@ -38,6 +39,7 @@ const router = {
   club: clubRouter,
   lobby: lobbyRouter,
   highscore: highscoreRouter,
+  analytics: analyticsRouter,
   update: updateRouter,
   signaling: signalingRouter,
   webrtc: webrtcRouter,

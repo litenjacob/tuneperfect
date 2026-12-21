@@ -13,6 +13,7 @@ import { render } from "solid-js/web";
 import PopupContainer from "~/components/popup-container";
 import { ToastRegion } from "~/components/ui/toast";
 import GameScreen from "~/screens/game/index";
+import { initializeAnalytics } from "~/stores/analytics";
 import { initializeLobbySettings } from "~/stores/lobby";
 import { initializeLocalSettings } from "~/stores/local";
 import { initializeSettings } from "~/stores/settings";
@@ -53,7 +54,8 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   component: PlaygroundScreen,
-  loader: () => Promise.all([initializeSettings(), initializeLocalSettings(), initializeLobbySettings()]),
+  loader: () =>
+    Promise.all([initializeSettings(), initializeLocalSettings(), initializeAnalytics(), initializeLobbySettings()]),
 });
 const gameRoute = createRoute({ getParentRoute: () => rootRoute, path: "/game", component: GameScreen });
 // Round ends and restarts go back to the list.

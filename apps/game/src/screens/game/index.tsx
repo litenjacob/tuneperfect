@@ -7,6 +7,7 @@ import Lyrics from "~/components/game/lyrics";
 import PauseMenu from "~/components/game/pause-menu";
 import PlayerLane from "~/components/game/player-lane";
 import Progress from "~/components/game/progress";
+import ScoreTimelineSampler, { captureFinishedSongTimeline } from "~/components/game/score-timeline-sampler";
 import SongIntro from "~/components/game/song-intro";
 import OnlineSongPlayer from "~/components/online-song-player";
 import type { SongPlayerRef } from "~/components/song-player";
@@ -218,16 +219,27 @@ export default function GameScreen() {
 
   const handleEnded = () => {
     // The last notes are scored once the mics' delay has passed; then the results are final.
-    void finish().then(() => endOnce(() => roundActions.endRound(scores(), stats())));
+    void finish().then(() =>
+      endOnce(() => {
+        captureFinishedSongTimeline();
+        roundActions.endRound(scores(), stats());
+      }),
+    );
   };
 
   const handleNext = () => {
-    queueMicrotask(() => endOnce(() => roundActions.endRound(scores(), stats())));
+    queueMicrotask(() =>
+      endOnce(() => {
+        captureFinishedSongTimeline();
+        roundActions.endRound(scores(), stats());
+      }),
+    );
   };
 
   const handleExit = () => {
     queueMicrotask(() =>
       endOnce(() => {
+        captureFinishedSongTimeline();
         if (roundSong()?.mode === "medley") {
           roundActions.endMedley(scores(), stats());
         } else {
@@ -275,6 +287,7 @@ export default function GameScreen() {
   return (
     <GameLayout>
       <GameProvider>
+        <ScoreTimelineSampler />
         <Show when={roundSong()}>
           {(roundSong) => (
             <div class="relative h-full w-full">

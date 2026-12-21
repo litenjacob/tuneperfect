@@ -128,6 +128,38 @@ export const highscores = p.pgTable(
   (table) => [p.primaryKey({ columns: [table.hash, table.userId, table.difficulty] })],
 );
 
+export const performances = p.pgTable(
+  "performances",
+  {
+    id: p.uuid("id").primaryKey().defaultRandom(),
+    userId: p
+      .uuid("user_id")
+      .references(() => users.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      })
+      .notNull(),
+    songHash: p.varchar("song_hash", { length: 256 }).notNull(),
+    songTitle: p.text("song_title").notNull(),
+    songArtist: p.text("song_artist").notNull(),
+    score: p.integer("score").notNull(),
+    difficulty: p
+      .text("difficulty", { enum: ["easy", "medium", "hard"] })
+      .notNull()
+      .default("easy"),
+    playedAt: p
+      .timestamp("played_at")
+      .notNull()
+      .$defaultFn(() => new Date()),
+    timeline: p.jsonb("timeline").$type<{ t: number; score: number; perfect: number }[]>().notNull(),
+    ...timestampColumns,
+  },
+  (table) => [
+    p.index("performances_user_id_played_at_index").on(table.userId, table.playedAt),
+    p.index("performances_user_id_song_hash_index").on(table.userId, table.songHash),
+  ],
+);
+
 export const clubs = p.pgTable("clubs", {
   id: p.uuid("id").primaryKey().defaultRandom(),
   name: p.varchar("name", { length: 255 }).notNull(),

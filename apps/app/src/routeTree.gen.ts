@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as NoAuthRouteImport } from './routes/_no-auth'
 import { Route as AuthLobbyRouteImport } from './routes/_auth/_lobby'
 import { Route as AuthNoLobbyRouteImport } from './routes/_auth/_no-lobby'
+import { Route as AuthAnalyticsRouteImport } from './routes/_auth/analytics'
 import { Route as AuthChangePasswordRouteImport } from './routes/_auth/change-password'
 import { Route as AuthCompleteProfileRouteImport } from './routes/_auth/complete-profile'
 import { Route as AuthDevicesRouteImport } from './routes/_auth/devices'
@@ -45,6 +46,11 @@ const AuthLobbyRoute = AuthLobbyRouteImport.update({
 } as any)
 const AuthNoLobbyRoute = AuthNoLobbyRouteImport.update({
   id: '/_no-lobby',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthAnalyticsRoute = AuthAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthChangePasswordRoute = AuthChangePasswordRouteImport.update({
@@ -135,6 +141,7 @@ const AuthNoLobbyJoinIdRoute = AuthNoLobbyJoinIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthLobbyIndexRoute
+  '/analytics': typeof AuthAnalyticsRoute
   '/change-password': typeof AuthChangePasswordRoute
   '/complete-profile': typeof AuthCompleteProfileRoute
   '/devices': typeof AuthDevicesRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AuthLobbyIndexRoute
+  '/analytics': typeof AuthAnalyticsRoute
   '/change-password': typeof AuthChangePasswordRoute
   '/complete-profile': typeof AuthCompleteProfileRoute
   '/devices': typeof AuthDevicesRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/_no-auth': typeof NoAuthRouteWithChildren
   '/_auth/_lobby': typeof AuthLobbyRouteWithChildren
   '/_auth/_no-lobby': typeof AuthNoLobbyRouteWithChildren
+  '/_auth/analytics': typeof AuthAnalyticsRoute
   '/_auth/change-password': typeof AuthChangePasswordRoute
   '/_auth/complete-profile': typeof AuthCompleteProfileRoute
   '/_auth/devices': typeof AuthDevicesRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analytics'
     | '/change-password'
     | '/complete-profile'
     | '/devices'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analytics'
     | '/change-password'
     | '/complete-profile'
     | '/devices'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/_no-auth'
     | '/_auth/_lobby'
     | '/_auth/_no-lobby'
+    | '/_auth/analytics'
     | '/_auth/change-password'
     | '/_auth/complete-profile'
     | '/_auth/devices'
@@ -288,6 +300,13 @@ declare module '@tanstack/solid-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthNoLobbyRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/analytics': {
+      id: '/_auth/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthAnalyticsRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/change-password': {
@@ -456,6 +475,7 @@ const AuthNoLobbyRouteWithChildren = AuthNoLobbyRoute._addFileChildren(
 interface AuthRouteChildren {
   AuthLobbyRoute: typeof AuthLobbyRouteWithChildren
   AuthNoLobbyRoute: typeof AuthNoLobbyRouteWithChildren
+  AuthAnalyticsRoute: typeof AuthAnalyticsRoute
   AuthChangePasswordRoute: typeof AuthChangePasswordRoute
   AuthCompleteProfileRoute: typeof AuthCompleteProfileRoute
   AuthDevicesRoute: typeof AuthDevicesRoute
@@ -467,6 +487,7 @@ interface AuthRouteChildren {
 const AuthRouteChildren: AuthRouteChildren = {
   AuthLobbyRoute: AuthLobbyRouteWithChildren,
   AuthNoLobbyRoute: AuthNoLobbyRouteWithChildren,
+  AuthAnalyticsRoute: AuthAnalyticsRoute,
   AuthChangePasswordRoute: AuthChangePasswordRoute,
   AuthCompleteProfileRoute: AuthCompleteProfileRoute,
   AuthDevicesRoute: AuthDevicesRoute,
